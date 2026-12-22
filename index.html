@@ -202,6 +202,7 @@ header{background:radial-gradient(120% 90% at 100% 0%,#1d5a4b 0%,transparent 60%
 .yb span{display:flex;align-items:flex-end;justify-content:center;gap:2px;height:140px;width:100%}
 .yb i{width:9px;border-radius:3px 3px 0 0;display:block}
 .yl{display:flex;gap:16px;font-size:13px;color:var(--mute);margin-bottom:12px}.yl i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
+.mi:last-child:nth-child(odd){grid-column:1/-1}
 .multi{display:flex;align-items:center;gap:10px;width:calc(100% - 32px);margin:12px 16px 0;padding:0 16px;min-height:48px;border-radius:16px;background:var(--card);border:1px solid var(--line);color:var(--mute);font-size:15px;text-align:left}
 .multi span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mon{margin:14px 16px 0;background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
@@ -333,6 +334,14 @@ header{background:radial-gradient(120% 90% at 100% 0%,#1d5a4b 0%,transparent 60%
   <div class="find" data-on="list"><input id="q" type="search" placeholder="ค้นหารายการ หมวด หรือบันทึก" aria-label="ค้นหา"><button id="calB" aria-label="แสดงปฏิทิน"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></button></div>
   <div class="cal" id="cal" data-on="list" hidden></div>
   <main id="main" data-on="home list"></main>
+  <div id="budEdit" class="card" hidden>
+    <div class="ch2"><span>🎯 ตั้งงบรายหมวด</span><button id="bdOk">เสร็จ</button></div>
+    <p>งบต่อเดือน คิดจากกระเป๋าหลักเป็นเงินบาท แตะค่าเฉลี่ยเพื่อใช้เป็นงบได้เลย เว้นว่างไว้ถ้าไม่ตั้ง</p>
+    <div class="sum" id="bdSum" style="margin:0 0 8px"></div>
+    <div id="bdL"></div>
+    <button class="more" id="bdAll" style="margin:12px auto 4px"></button>
+    <button class="btn" id="bdOk2" style="width:100%;margin-top:10px">เสร็จ</button>
+  </div>
   <div id="plan" data-on="plan"></div>
   <section class="page set" id="st" data-on="more" aria-label="เพิ่มเติม"><div class="wrap">
   <div class="sh sth"><button class="icon" id="stBack" aria-label="ย้อนกลับ"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button><h2 id="stT"></h2></div>
@@ -350,11 +359,6 @@ header{background:radial-gradient(120% 90% at 100% 0%,#1d5a4b 0%,transparent 60%
   <div class="pg" data-p="rec" hidden>
     <div id="rcL"></div><button class="btn" id="rcAdd" style="width:100%;margin-top:14px">+ เพิ่มรายการประจำ</button>
     <p class="tip">ตั้งครั้งเดียว แอปลงรายการให้เองทุกเดือน</p>
-  </div>
-  <div class="pg" data-p="bud" hidden>
-    <div class="sum" id="bdSum" style="margin-top:0"></div>
-    <div id="bdL"></div>
-    <p class="tip">งบต่อเดือน คิดจากกระเป๋าหลักเป็นเงินบาท เว้นว่างไว้ถ้าไม่ต้องการตั้งงบหมวดนั้น</p>
   </div>
   <div class="pg" data-p="wal" hidden>
     <div id="wl"></div><button class="btn" id="wlAdd" style="width:100%;margin-top:14px">+ เพิ่มกระเป๋า</button>
@@ -777,8 +781,8 @@ function drawPlan(){
   const by=curM()===ym(today())?now:mainSpend(curM());let h='';
   if(B.length){
     const L=B.map(([c,l])=>[c,by[c]||0,l]).sort((p,q)=>q[1]/q[2]-p[1]/p[2]),u=L.reduce((a,x)=>a+x[1],0),l=L.reduce((a,x)=>a+x[2],0),ov=L.filter(x=>x[1]>x[2]).length;
-    h+=`<div class="card"><div class="ch2"><span>🎯 งบทั้งหมด</span><button data-go="bud">แก้งบ</button></div><div class="bg" style="padding-bottom:0"><span class="l"><span style="color:var(--mute)">ใช้ไป ${Math.round(u/l*100)}%</span><b>${fmt(Math.round(u))}</b><small>/ ${fmt(l)}</small></span><span class="tr"><i style="width:${Math.min(100,u/l*100).toFixed(1)}%;background:${u>l?'var(--out)':u>=l*.8?'#f08c2e':'var(--in)'}"></i></span>${ov?`<em class="neg">เกินงบ ${ov} หมวด</em>`:''}</div></div><div class="card">${L.map(b=>budRow(...b)).join('')}</div>`;
-  }else h+='<div class="card"><div class="ch2"><span>🎯 งบรายหมวด</span></div><p>ตั้งงบต่อเดือนของหมวดที่อยากคุม แล้วดูได้ทันทีว่าเหลือใช้อีกวันละเท่าไร</p><button class="btn" data-go="bud" style="width:100%">ตั้งงบ</button></div>';
+    h+=`<div class="card"><div class="ch2"><span>🎯 งบทั้งหมด</span><button data-bud="1">แก้งบ</button></div><div class="bg" style="padding-bottom:0"><span class="l"><span style="color:var(--mute)">ใช้ไป ${Math.round(u/l*100)}%</span><b>${fmt(Math.round(u))}</b><small>/ ${fmt(l)}</small></span><span class="tr"><i style="width:${Math.min(100,u/l*100).toFixed(1)}%;background:${u>l?'var(--out)':u>=l*.8?'#f08c2e':'var(--in)'}"></i></span>${ov?`<em class="neg">เกินงบ ${ov} หมวด</em>`:''}</div></div><div class="card">${L.map(b=>budRow(...b)).join('')}</div>`;
+  }else h+='<div class="card"><div class="ch2"><span>🎯 งบรายหมวด</span></div><p>ตั้งงบต่อเดือนของหมวดที่อยากคุม แล้วดูได้ทันทีว่าเหลือใช้อีกวันละเท่าไร</p><button class="btn" data-bud="1" style="width:100%">ตั้งงบ</button></div>';
   const R=bills(31),o=R.filter(x=>x.v<0).reduce((a,x)=>a-thb(x),0),dd=d=>Math.round((new Date(d+'T00:00')-new Date(today()+'T00:00'))/864e5);
   h+=`<div class="card"><div class="ch2"><span>🔔 บิลใน 30 วันข้างหน้า</span><button data-go="rec">จัดการ</button></div>`+(R.length?`<p>ต้องจ่ายรวม <b style="color:var(--ink)">${fmt(Math.round(o))}</b></p>`+R.map(x=>{const k=dd(x.d);return `<button class="bill" data-r="${x.r.id}">${badge(x.c)}<span class="t"><b>${esc(x.n)}</b><small class="${k<=3?'soon':''}">${k===0?'วันนี้':k===1?'พรุ่งนี้':'อีก '+k+' วัน'} · ${dLab(x.d)}</small></span><span class="amt ${x.v<0?'neg':'pos'}">${x.v<0?'−':'+'}${fmt(x.v,curOf(x.a))}</span></button>`}).join(''):'<p style="margin-bottom:0">ยังไม่มีรายการประจำที่จะถึง ใส่ค่างวด ค่าเน็ต หรือประกันไว้ แล้วแอปจะนับวันให้</p>')+'</div>';
   $('#plan').innerHTML=h;
@@ -794,6 +798,8 @@ function drawCal(v){
   el.innerHTML=h;
 }
 /* ---------- year report ---------- */
+let bdOn=false,bdFull=false;
+function setBd(on){bdOn=on;bdFull=false;$('#budEdit').hidden=!on;$('#plan').classList.toggle('off',on||page!=='plan');if(on)drawBd();else render();scrollTo(0,0)}
 let yrY=new Date().getFullYear();
 function drawYr(){
   const I=Array(12).fill(0),O=Array(12).fill(0),C={},P={},n0=TX.reduce((a,t)=>t.d<a?t.d:a,today()),td=today();
@@ -813,7 +819,8 @@ function drawBd(){
   for(const t of TX)if(t.v<0&&am(t.a).main&&ms.includes(ym(t.d)))av[t.c]=(av[t.c]||0)-thb(t);
   for(const c in av)av[c]=Math.round(av[c]/has);
   const cs=[...new Set([...Object.keys(B),...catsFor(-1)])].filter(c=>!/^Initial/.test(c)).sort((a,b)=>(!!B[b]-!!B[a])||(av[b]||0)-(av[a]||0));
-  $('#bdL').innerHTML=cs.map(c=>`<div class="bdrow">${badge(c)}<span class="t"><b>${esc(c)}</b>${av[c]?`<button data-av="${av[c]}">เฉลี่ย 3 เดือน ${fmt(av[c])}</button>`:'<small>ไม่ได้ใช้ใน 3 เดือนนี้</small>'}</span><input inputmode="numeric" data-c="${esc(c)}" value="${B[c]||''}" placeholder="ไม่ตั้ง" aria-label="งบ ${esc(c)}"></div>`).join('');bdSum();
+  const vis=bdFull?cs:cs.filter((c,k)=>B[c]||k<12);$('#bdAll').hidden=vis.length===cs.length;$('#bdAll').textContent='แสดงทุกหมวด ('+cs.length+')';
+  $('#bdL').innerHTML=vis.map(c=>`<div class="bdrow">${badge(c)}<span class="t"><b>${esc(c)}</b>${av[c]?`<button data-av="${av[c]}">เฉลี่ย 3 เดือน ${fmt(av[c])}</button>`:'<small>ไม่ได้ใช้ใน 3 เดือนนี้</small>'}</span><input inputmode="numeric" data-c="${esc(c)}" value="${B[c]||''}" placeholder="ไม่ตั้ง" aria-label="งบ ${esc(c)}"></div>`).join('');bdSum();
 }
 function bdSum(){const v=Object.values(SET.bud||{});$('#bdSum').innerHTML=`<span>ตั้งงบไว้ ${v.length} หมวด</span><b>${fmt(v.reduce((a,x)=>a+x,0))}</b>`}
 function setBud(inp){const c=inp.dataset.c,n=Math.round(parseFloat(inp.value.replace(/[, ฿]/g,''))||0),B=SET.bud=SET.bud||{};if((B[c]||0)===n){inp.value=n||'';return}if(n>0)B[c]=n;else delete B[c];inp.value=n>0?n:'';queue.add('S');bdSum();save();render();flush()}
@@ -986,6 +993,7 @@ function toCSV(){return 'date,account,category,amount,currency,description\n'+[.
 $('#donut').onclick=$('#leg').onclick=pickCat;$('#openMu').onclick=openMu;$('#muT').oninput=drawMu;$('#muA').onchange=drawMu;$('#muD').onchange=()=>{muDt=true};$('#muS').onclick=saveMu;
 $('#muL').onchange=e=>{const x=muI[+e.target.dataset.i];if(!x)return;const v=e.target.value,k=v.indexOf('|');muO[x.n]={s:+v.slice(0,k),c:v.slice(k+1)};drawMu()};
 $('#mon').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='cmpB'){cmpOpen=!cmpOpen;render()}};
+$('#bdOk').onclick=$('#bdOk2').onclick=()=>setBd(false);$('#bdAll').onclick=()=>{bdFull=true;drawBd()};
 $('#bdL').onchange=e=>{if(e.target.dataset.c)setBud(e.target)};
 $('#bdL').onclick=e=>{const b=e.target.closest('[data-av]');if(!b)return;const i=b.closest('.bdrow').querySelector('input');i.value=b.dataset.av;setBud(i)};
 $('#addO').onclick=()=>openEd(-1);$('#addI').onclick=()=>openEd(1);
@@ -1028,12 +1036,12 @@ $('#mode').onclick=e=>{const b=e.target.closest('button');if(!b)return;mode=b.da
 const step=k=>{cur=mode==='m'?new Date(cur.getFullYear(),cur.getMonth()+k,1):new Date(cur.getFullYear()+k,0,1);shown=150;openCat=null;render()};
 $('#prev').onclick=()=>step(-1);$('#next').onclick=()=>step(1);
 let qt;$('#q').oninput=e=>{clearTimeout(qt);qt=setTimeout(()=>{q=e.target.value;shown=150;render()},150)};
-const PGS={home:'',yr:'สรุปรายปี',cat:'หมวดหมู่',rec:'รายการประจำทุกเดือน',bud:'งบรายหมวดต่อเดือน',wal:'กระเป๋าเงิน',sheet:'Google Sheet',data:'นำเข้า / สำรองข้อมูล'};
+const PGS={home:'',yr:'สรุปรายปี',cat:'หมวดหมู่',rec:'รายการประจำทุกเดือน',wal:'กระเป๋าเงิน',sheet:'Google Sheet',data:'นำเข้า / สำรองข้อมูล'};
 function drawSt(){
   const cn=new Set([...catsFor(-1),...catsFor(1)]).size,R=SET.rec||[],rs=R.filter(r=>r.t<0).reduce((a,r)=>a+thb({v:r.amt,a:r.a||'Cash'}),0);
-  $('#stM').innerHTML=[['yr','📈','สรุปรายปี','รายรับรายจ่าย 12 เดือน','#12a37f'],['cat','🎨','หมวดหมู่',cn+' หมวด','#d6409f'],['rec','🔁','รายการประจำ',R.length?R.length+' รายการ · '+fmt(rs):'ยังไม่ได้ตั้ง','#2f8fd8'],['bud','🎯','งบรายหมวด',Object.keys(SET.bud||{}).length?Object.keys(SET.bud).length+' หมวด · '+fmt(Object.values(SET.bud).reduce((a,x)=>a+x,0)):'ยังไม่ได้ตั้ง','#e5484d'],['wal','👛','กระเป๋าเงิน',accList().length+' กระเป๋า','#12a37f'],['sheet','📊','Google Sheet',SET.sheet&&SET.sheet.url?(sheetQ.size?'รอส่ง '+sheetQ.size+' เดือน':'เชื่อมแล้ว'):'ยังไม่ได้เชื่อม','#7a5af8'],['data','📦','ข้อมูล',TX.length.toLocaleString()+' รายการ','#f08c2e'],['upd','🔄','อัปเดตแอป',newVer>VER?'มีเวอร์ชันใหม่':'เวอร์ชัน '+VER,'#0fa5aa']].map(x=>`<button class="mi" data-go="${x[0]}" style="--k:${x[4]}"><span class="em">${x[1]}</span><b>${x[2]}</b><small>${x[3]}</small></button>`).join('');
+  $('#stM').innerHTML=[['yr','📈','สรุปรายปี','รายรับรายจ่าย 12 เดือน','#12a37f'],['cat','🎨','หมวดหมู่',cn+' หมวด','#d6409f'],['rec','🔁','รายการประจำ',R.length?R.length+' รายการ · '+fmt(rs):'ยังไม่ได้ตั้ง','#2f8fd8'],['wal','👛','กระเป๋าเงิน',accList().length+' กระเป๋า','#12a37f'],['sheet','📊','Google Sheet',SET.sheet&&SET.sheet.url?(sheetQ.size?'รอส่ง '+sheetQ.size+' เดือน':'เชื่อมแล้ว'):'ยังไม่ได้เชื่อม','#7a5af8'],['data','📦','ข้อมูล',TX.length.toLocaleString()+' รายการ','#f08c2e'],['upd','🔄','อัปเดตแอป',newVer>VER?'มีเวอร์ชันใหม่':'เวอร์ชัน '+VER,'#0fa5aa']].map(x=>`<button class="mi" data-go="${x[0]}" style="--k:${x[4]}"><span class="em">${x[1]}</span><b>${x[2]}</b><small>${x[3]}</small></button>`).join('');
 }
-function goSt(p){stP=p;$$('#st .pg').forEach(e=>e.hidden=e.dataset.p!==p);$('#stT').textContent=p==='home'?'':PGS[p];$('#st .sth').hidden=p==='home';if(p==='home')drawSt();if(p==='bud')drawBd();if(p==='yr')drawYr();if(page==='more')scrollTo(0,0)}
+function goSt(p){stP=p;$$('#st .pg').forEach(e=>e.hidden=e.dataset.p!==p);$('#stT').textContent=p==='home'?'':PGS[p];$('#st .sth').hidden=p==='home';if(p==='home')drawSt();if(p==='yr')drawYr();if(page==='more')scrollTo(0,0)}
 const TTL={home:'กระเป๋าเงิน',list:'รายการ',plan:'งบและบิล',more:'เพิ่มเติม'};
 function setMode(m){mode=m;$$('#mode button').forEach(x=>x.classList.toggle('on',x.dataset.m===m))}
 function goPage(p,sub){
@@ -1043,17 +1051,18 @@ function goPage(p,sub){
   $('#ttl').textContent=TTL[p];$('#acct').classList.toggle('off',p==='plan'||p==='more');
   if(p==='plan'&&mode!=='m')setMode('m');
   if(p==='more'){drawCm();drawWl();drawRc();$('#shU').value=SET.sheet?.url||'';$('#shK').value=SET.sheet?.token||'';try{const t=localStorage.getItem('wallet.shst');if(t&&!$('#shSt').textContent)$('#shSt').textContent=t}catch(e){}goSt(sub||'home')}
+  if(bdOn||p==='plan'){bdOn=false;$('#budEdit').hidden=true}
   shown=150;render();scrollTo(0,0);
 }
 function stUp(){const f=stFrom;stFrom='';if(f)goPage(f);else goSt('home')}
 /* Android back button: close the sheet, then the sub-page, then return home, before leaving the app */
 let guard=false;
 const deep=()=>page!=='home'||$$('.sheet.on').length>0;
-function goBack(){const on=x=>$(x).classList.contains('on');if(on('#ce'))closeCe();else if(on('#we'))closeWe();else if(on('#rc'))closeRc();else if($$('.sheet.on').length)hide();else if(page==='more'&&stP!=='home')stUp();else goPage('home')}
+function goBack(){const on=x=>$(x).classList.contains('on');if(on('#ce'))closeCe();else if(on('#we'))closeWe();else if(on('#rc'))closeRc();else if($$('.sheet.on').length)hide();else if(page==='plan'&&bdOn)setBd(false);else if(page==='more'&&stP!=='home')stUp();else goPage('home')}
 document.addEventListener('click',()=>setTimeout(()=>{if(deep()&&!guard){guard=true;try{history.pushState({w:1},'')}catch(e){}}},0));
 addEventListener('popstate',()=>{guard=false;if(!deep())return;goBack();if(deep()){guard=true;try{history.pushState({w:1},'')}catch(e){}}});
 /* update check */
-const VER=12;let newVer=0;
+const VER=13;let newVer=0;
 async function chkVer(){try{const r=await fetch('./sw.js?fresh='+Date.now(),{cache:'no-store'});if(!r.ok)return false;const m=/wallet-v(\d+)/.exec(await r.text());newVer=m?+m[1]:0;$('#updB').hidden=!(newVer>VER);return true}catch(e){return false}}
 async function doUpd(){
   $('#updB').textContent='กำลังอัปเดต…';
@@ -1064,8 +1073,8 @@ async function doUpd(){
 $('#stM').onclick=async e=>{const b=e.target.closest('[data-go]');if(!b)return;if(b.dataset.go!=='upd'){goSt(b.dataset.go);return}
   const sm=b.querySelector('small');sm.textContent='กำลังตรวจ…';const ok=await chkVer();if(newVer>VER){sm.textContent='กำลังอัปเดต…';doUpd()}else sm.textContent=ok?'ล่าสุดแล้ว (v'+VER+')':'ตรวจไม่ได้ ไม่มีเน็ต'};
 $('#stBack').onclick=stUp;$('#updB').onclick=doUpd;
-$$('.nav [data-pg]').forEach(b=>b.onclick=()=>{if(b.dataset.pg===page&&page!=='more'){scrollTo({top:0,behavior:'smooth'});return}stFrom='';goPage(b.dataset.pg)});
-$('#plan').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.go){stFrom='plan';goPage('more',b.dataset.go)}else if(b.dataset.r)openRc((SET.rec||[]).find(x=>x.id===b.dataset.r));
+$$('.nav [data-pg]').forEach(b=>b.onclick=()=>{if(b.dataset.pg===page&&page!=='more'&&!bdOn){scrollTo({top:0,behavior:'smooth'});return}stFrom='';goPage(b.dataset.pg)});
+$('#plan').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.bud)setBd(true);else if(b.dataset.go){stFrom='plan';goPage('more',b.dataset.go)}else if(b.dataset.r)openRc((SET.rec||[]).find(x=>x.id===b.dataset.r));
   else if(b.dataset.b){openCat='-'+b.dataset.b;acct='';goPage('home');const r=$$('#main [data-cat]').find(x=>x.dataset.cat===openCat);if(r)r.scrollIntoView({block:'center'})}};
 $('#calB').onclick=()=>{if(mode!=='m'){setMode('m');calOn=true}else calOn=!calOn;try{localStorage.setItem('wallet.cal',calOn?'1':'0')}catch(e){}if(!calOn)selDay='';render()};
 $('#cal').onclick=e=>{const b=e.target.closest('[data-d]');if(b){selDay=selDay===b.dataset.d?'':b.dataset.d;render()}};
