@@ -450,7 +450,7 @@ function render(){
   $('#bal').textContent=(inc-out<-.005?'−':'')+fmt(inc-out,j);
   donut(Object.entries(by).sort((a,b)=>b[1]-a[1]),out);
   const m=$('#main');
-  if(!TX.length){m.innerHTML=ready?'<div class="empty">ยังไม่มีข้อมูล<br>นำเข้าไฟล์ CSV ที่ export จาก Monefy เพื่อดึงข้อมูลเก่าทั้งหมดเข้ามา<br><br><label class="file" style="background:var(--ink);color:var(--card);border:0">นำเข้าไฟล์ Monefy<input type="file" id="csv2" accept=".csv,text/csv"></label></div>':'<div class="empty">กำลังโหลดข้อมูล…</div>';return}
+  if(!TX.length){m.innerHTML=ready?'<div class="empty"><div style="font-size:44px">👛</div><b style="color:var(--ink);font-size:17px">เริ่มจดรายการแรกได้เลย</b><br>แตะหมวดด้านบน หรือปุ่ม − รายจ่าย / + รายรับ ด้านล่าง<br><br><label class="file">เคยใช้ Monefy? นำเข้าไฟล์ CSV<input type="file" id="csv2" accept=".csv,text/csv"></label></div>':'<div class="empty">กำลังโหลดข้อมูล…</div>';return}
   const ql=q.trim().toLowerCase();
   const vv=ql?v.filter(t=>(t.c+' '+t.n+' '+t.a).toLowerCase().includes(ql)):v;
   if(!vv.length){m.innerHTML='<div class="empty">ไม่มีรายการในช่วงนี้</div>';return}
@@ -562,6 +562,14 @@ function drawCm(){
   $('#cmL').innerHTML=catsFor(cm).map(c=>{const m=meta(c);return `<button class="cg" data-c="${esc(c)}" style="--k:${m.k}"><span class="em">${m.e}</span><span>${esc(c)}</span></button>`}).join('')+'<button class="cg new" data-c="__new"><span class="em">＋</span><span>เพิ่มหมวด</span></button>';
 }
 
+/* ---------- starter categories for a brand-new user ---------- */
+function seedCats(){
+  if(TX.length||Object.keys(SET.cats).length)return;
+  const o='อาหาร 🍜,ของเข้าบ้าน 🛒,กาแฟ/ขนม 🧋,เดินทาง 🚌,น้ำมัน ⛽,บ้าน 🏠,ค่าน้ำค่าไฟ 💡,โทรศัพท์/เน็ต 📱,สุขภาพ 💊,เสื้อผ้า 👕,ความงาม 💄,ทำบุญ 🙏,ของขวัญ 🎁,ท่องเที่ยว 🌴,ครอบครัว 💕,ประกัน 🛡️,ออมเงิน 🐷,อื่นๆ 🏷️'.split(','),
+    i='เงินเดือน 💰,ขายของ 🏪,ลูกให้ 💕,ดอกเบี้ย/ปันผล 🏦,รายรับอื่นๆ 💵'.split(',');
+  [[o,-1],[i,1]].forEach(([l,t])=>l.forEach((x,k)=>{const p=x.lastIndexOf(' ');SET.cats[x.slice(0,p)]={e:x.slice(p+1),k:PAL[k%PAL.length],t}}));
+  queue.add('S');
+}
 /* ---------- recurring ---------- */
 const recId=(id,m)=>'r'+id+'_'+m.replace('-','');
 const nextM=m=>{const y=+m.slice(0,4),mo=+m.slice(5);return mo===12?(y+1)+'-01':y+'-'+String(mo+1).padStart(2,'0')};
@@ -874,7 +882,7 @@ else{
       if(flushing||queue.size)return;
       if(snap.empty){
         if(snap.metadata.fromCache||settled)return;settled=true;
-        if(TX.length){TX.forEach(t=>queue.add(ym(t.d)));queue.add('S');flush(true)}else{ready=true;render();status('')}
+        if(TX.length){TX.forEach(t=>queue.add(ym(t.d)));queue.add('S');flush(true)}else{seedCats();ready=true;render();status('');flush()}
         return;
       }
       settled=true;ready=true;TX=fromDocs(snap.docs);save();render();
