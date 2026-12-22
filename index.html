@@ -165,6 +165,34 @@ header{background:radial-gradient(120% 90% at 100% 0%,#1d5a4b 0%,transparent 60%
 .ch.on{background:var(--ink);color:var(--card)}
 .ch.on svg.i{color:var(--card)}
 .ig.emo button{font-size:24px}
+.multi{display:flex;align-items:center;gap:10px;width:calc(100% - 32px);margin:12px 16px 0;padding:0 16px;min-height:48px;border-radius:16px;background:var(--card);border:1px solid var(--line);color:var(--mute);font-size:15px;text-align:left}
+.multi span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mon{margin:14px 16px 0;background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.mon>*{border-top:1px solid var(--line)}.mon>:first-child{border-top:0}
+.cmpb{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:12px 14px}
+.cmpb .t{flex:1}.cmpb .t b{display:block;font-weight:600;line-height:1.35}.cmpb small{display:block;color:var(--mute);font-size:13px}
+.cmpr{padding:4px 14px 10px}.cmpr div{display:flex;gap:10px;padding:6px 0;font-size:14px}.cmpr div span:first-child{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cmpr div span:nth-child(2){color:var(--mute);white-space:nowrap}.cmpr b{min-width:76px;text-align:right;white-space:nowrap;font-weight:600}
+.bh{display:flex;align-items:center;justify-content:space-between;padding:4px 4px 0 14px;font-size:14px;font-weight:600}
+.bh button{min-height:44px;padding:0 10px;color:var(--mute);font-size:14px}
+.bs{padding:0 0 6px}
+.bg{display:block;width:100%;text-align:left;padding:8px 14px}
+.bg .l{display:flex;gap:8px;align-items:baseline}.bg .l span:first-child{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bg .l b{font-weight:600}.bg .l small{color:var(--mute);white-space:nowrap}
+.bg .tr{display:block;height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin:6px 0 4px}.bg .tr i{display:block;height:100%;border-radius:4px}
+.bg em{font-style:normal;font-size:13px;color:var(--mute)}.bg.warn em{color:light-dark(#a86400,#f5b83d)}.bg.over em{color:var(--out);font-weight:600}
+.bdrow{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}.bdrow:first-child{border-top:0}
+.bdrow .t{flex:1}.bdrow .t b{display:block;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bdrow .t button{color:var(--mute);font-size:13px;padding:4px 0;text-align:left;text-decoration:underline;text-underline-offset:3px}
+.bdrow .t small{color:var(--mute);font-size:13px}
+.bdrow input{width:112px;flex:none;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:8px 12px;font-size:16px;min-height:44px;text-align:right}
+#muT{width:100%;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:14px;padding:12px 14px;font:inherit;font-size:17px;resize:none}
+#mu .f{margin-top:10px}
+.murow{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}.murow:first-child{border-top:0}
+.murow .t{flex:1}.murow .t b{display:block;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.murow select{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:4px 8px;font-size:16px;min-height:40px;width:100%;max-width:210px}
+.murow.need select{border-color:var(--out);color:var(--out)}
+#mu .act{position:sticky;bottom:calc(-16px - env(safe-area-inset-bottom));background:var(--card);padding:10px 0 calc(16px + env(safe-area-inset-bottom));margin-bottom:calc(-16px - env(safe-area-inset-bottom))}
+#mu .btn:disabled{opacity:.4}
 #st{height:min(88dvh,760px)}
 .sth{position:sticky;top:-16px;background:var(--card);z-index:2;margin:-16px 0 8px;padding:12px 0 8px}
 .menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
@@ -259,8 +287,10 @@ header{background:radial-gradient(120% 90% at 100% 0%,#1d5a4b 0%,transparent 60%
 <div class="note" id="status">กำลังโหลด…</div>
 <div class="wrap">
   <div class="walbar" id="walbar" hidden></div>
+  <button class="multi" id="openMu"><span>✍️</span><span>จดหลายรายการ เช่น ข้าว 50 กาแฟ 65</span></button>
   <div class="qh" id="qh"><span>⚡ ใช้บ่อย แตะแล้วใส่ยอดได้เลย</span></div>
   <div class="quick" id="quick"></div>
+  <div class="mon" id="mon" hidden></div>
   <div class="tabs"><button data-t="cat" class="on">หมวดหมู่</button><button data-t="list">รายการ</button><input id="q" type="search" placeholder="ค้นหา"></div>
   <main id="main"></main>
 </div>
@@ -337,6 +367,15 @@ header{background:radial-gradient(120% 90% at 100% 0%,#1d5a4b 0%,transparent 60%
   <div class="act"><button class="btn" id="smS">ลงยอดเป็นรายการเดียว</button></div>
 </div></section>
 
+<section class="sheet" id="mu" aria-label="พิมพ์หลายรายการ"><div class="wrap">
+  <div class="sh"><h2>✍️ พิมพ์หลายรายการ</h2><button class="icon" data-close aria-label="ปิด">✕</button></div>
+  <textarea id="muT" rows="3" aria-label="รายการที่จะจด" placeholder="ข้าว 50 กาแฟ 65 เติมน้ำมัน 500" autocomplete="off"></textarea>
+  <div class="f"><label>วันที่<input type="date" id="muD"></label><label>กระเป๋า<select id="muA"></select></label></div>
+  <div class="hint" id="muH"></div>
+  <div id="muL"></div>
+  <div class="act"><button class="btn" id="muS" disabled>บันทึก</button></div>
+</div></section>
+
 <section class="sheet top2" id="rc" aria-label="รายการประจำ"><div class="wrap">
   <div class="sh"><h2 id="rcT">🔁 รายการประจำทุกเดือน</h2><button class="icon" id="rcX" aria-label="ปิด">✕</button></div>
   <div class="typ" id="rcTy"><button data-s="-1" class="o">รายจ่าย</button><button data-s="1" class="i">รายรับ</button></div>
@@ -368,6 +407,11 @@ header{background:radial-gradient(120% 90% at 100% 0%,#1d5a4b 0%,transparent 60%
   <div class="pg" data-p="rec" hidden>
     <div id="rcL"></div><button class="btn" id="rcAdd" style="width:100%;margin-top:14px">+ เพิ่มรายการประจำ</button>
     <p class="tip">ตั้งครั้งเดียว แอปลงรายการให้เองทุกเดือน</p>
+  </div>
+  <div class="pg" data-p="bud" hidden>
+    <div class="sum" id="bdSum" style="margin-top:0"></div>
+    <div id="bdL"></div>
+    <p class="tip">งบต่อเดือน คิดจากกระเป๋าหลักเป็นเงินบาท เว้นว่างไว้ถ้าไม่ต้องการตั้งงบหมวดนั้น</p>
   </div>
   <div class="pg" data-p="wal" hidden>
     <div id="wl"></div><button class="btn" id="wlAdd" style="width:100%;margin-top:14px">+ เพิ่มกระเป๋า</button>
@@ -448,7 +492,7 @@ function render(){
   for(const t of v){if(t.x>0)inc+=t.x;else{out-=t.x;by[t.c]=(by[t.c]||0)-t.x}}
   $('#tin').textContent=fmt(inc,j);$('#tout').textContent=fmt(out,j);
   $('#bal').textContent=(inc-out<-.005?'−':'')+fmt(inc-out,j);
-  donut(Object.entries(by).sort((a,b)=>b[1]-a[1]),out);
+  donut(Object.entries(by).sort((a,b)=>b[1]-a[1]),out);drawMon(by);
   const m=$('#main');
   if(!TX.length){m.innerHTML=ready?'<div class="empty"><div style="font-size:44px">👛</div><b style="color:var(--ink);font-size:17px">เริ่มจดรายการแรกได้เลย</b><br>แตะหมวดด้านบน หรือปุ่ม − รายจ่าย / + รายรับ ด้านล่าง<br><br><label class="file">เคยใช้ Monefy? นำเข้าไฟล์ CSV<input type="file" id="csv2" accept=".csv,text/csv"></label></div>':'<div class="empty">กำลังโหลดข้อมูล…</div>';return}
   const ql=q.trim().toLowerCase();
@@ -547,7 +591,7 @@ function drawCe(){
 function closeCe(){$('#ce').classList.remove('on');if(!$$('.sheet.on').length)$('#scrim').classList.remove('on')}
 function saveCe(){
   const n=$('#ceN').value.trim();if(!n){$('#ceN').focus();return}
-  if(ce.old&&ce.old!==n){for(const t of TX)if(t.c===ce.old){t.c=n;queue.add(ym(t.d))}delete SET.cats[ce.old]}
+  if(ce.old&&ce.old!==n){for(const t of TX)if(t.c===ce.old){t.c=n;queue.add(ym(t.d))}delete SET.cats[ce.old];if(SET.bud&&SET.bud[ce.old]){SET.bud[n]=SET.bud[n]||SET.bud[ce.old];delete SET.bud[ce.old]}}
   SET.cats[n]={e:ce.e,k:ce.k,t:ce.t};queue.add('S');
   closeCe();save();
   if(ce.fromEd&&$('#ed').classList.contains('on')){if(ce.t!==sign)sign=ce.t;selCat=n;drawEd()}
@@ -555,7 +599,7 @@ function saveCe(){
 }
 function delCe(){
   if(ce.used){$('#ceInfo').textContent=`ลบไม่ได้: ยังมี ${ce.used.toLocaleString()} รายการในหมวดนี้ ให้เปลี่ยนชื่อเป็นหมวดอื่นเพื่อย้ายรายการไปรวมแทน`;return}
-  delete SET.cats[ce.old];queue.add('S');closeCe();save();render();drawCm();flush();
+  delete SET.cats[ce.old];if(SET.bud)delete SET.bud[ce.old];queue.add('S');closeCe();save();render();drawCm();flush();
 }
 function drawCm(){
   $$('#cmTy button').forEach(b=>b.classList.toggle('on',+b.dataset.s===cm));
@@ -621,6 +665,137 @@ function drawQuick(){
   $('#qh').hidden=$('#quick').hidden=!top.length;
   $('#quick').innerHTML=top.map(c=>{const m=meta(c);return `<button class="qk" data-q="${esc(c)}" style="--k:${m.k}"><span class="em">${m.e}</span><span>${esc(c)}</span></button>`}).join('')+`<button class="qk" data-q="__inc" style="--k:#12a37f"><span class="em">💰</span><span>รายรับ</span></button>`;
 }
+/* ---------- this month: compare + budgets ---------- */
+let cmpOpen=false,budAll=false;
+const curM=()=>cur.getFullYear()+'-'+String(cur.getMonth()+1).padStart(2,'0');
+const prevM=m=>{const y=+m.slice(0,4),mo=+m.slice(5);return mo===1?(y-1)+'-12':y+'-'+String(mo-1).padStart(2,'0')};
+const inView=t=>acct?t.a===acct:am(t.a).main;
+function spendBy(m,upto){const o={};for(const t of TX)if(t.v<0&&ym(t.d)===m&&+t.d.slice(8)<=upto&&inView(t))o[t.c]=(o[t.c]||0)-(acct?t.v:thb(t));return o}
+function compare(m){
+  const nowM=ym(today());if(m>nowM)return null;
+  const p=prevM(m),day=+today().slice(8),part=m===nowM&&day<lastDay(m);
+  const d1=part?day:31,d0=part?Math.min(day,lastDay(p)):31,A=spendBy(m,d1),B=spendBy(p,d0);
+  const sum=o=>Object.values(o).reduce((x,y)=>x+y,0),a=sum(A),b=sum(B);if(!b)return null;
+  const diff=[...new Set([...Object.keys(A),...Object.keys(B)])].map(c=>({c,a:A[c]||0,b:B[c]||0,d:(A[c]||0)-(B[c]||0)})).filter(x=>Math.abs(x.d)>=1).sort((x,y)=>Math.abs(y.d)-Math.abs(x.d));
+  const lab=(mm,d)=>(part?'1–'+d+' ':'')+TM[+mm.slice(5)-1];
+  return{a,b,d:a-b,diff,la:lab(m,d1),lb:lab(p,d0),part};
+}
+function budRow(c,used,lim){
+  const r=used/lim,left=lim-used,cl=r>1?'over':r>=.8?'warn':'',m=curM(),nd=m===ym(today())?lastDay(m)-(+today().slice(8))+1:0;
+  const txt=left<0?'เกินงบ '+fmt(left):'เหลือ '+fmt(left)+(nd>1&&left>0?' · ใช้ได้วันละ '+fmt(Math.floor(left/nd)):'');
+  return `<button class="bg ${cl}" data-b="${esc(c)}"><span class="l"><span>${meta(c).e} ${esc(c)}</span><b>${fmt(Math.round(used))}</b><small>/ ${fmt(lim)}</small></span><span class="tr"><i style="width:${Math.min(100,r*100).toFixed(1)}%;background:${r>1?'var(--out)':r>=.8?'#f08c2e':'var(--in)'}"></i></span><em>${txt}</em></button>`;
+}
+function drawMon(by){
+  const el=$('#mon');if(mode!=='m'||!TX.length){el.hidden=true;return}
+  const j=acct?curOf(acct):'THB',x=acct&&!am(acct).main?null:compare(curM()),B=acct?[]:Object.entries(SET.bud||{}).filter(b=>b[1]>0);let h='';
+  if(x){
+    const up=x.d>0,same=Math.abs(x.d)<1,big=x.diff.filter(z=>z.d>0)[0];
+    h+=`<button class="cmpb" id="cmpB" aria-expanded="${cmpOpen}"><span class="t"><b>${same?'ใช้เท่ากับเดือนก่อน':`ใช้${up?'มากกว่า':'น้อยกว่า'}เดือนก่อน <span class="${up?'neg':'pos'}">${fmt(Math.round(x.d),j)}</span> (${Math.round(Math.abs(x.d)/x.b*100)}%)`}</b><small>${x.la} ${fmt(Math.round(x.a),j)} · ${x.lb} ${fmt(Math.round(x.b),j)}</small>${big&&!cmpOpen?`<small>เพิ่มมากสุด ${meta(big.c).e} ${esc(big.c)} +${fmt(Math.round(big.d),j)}</small>`:''}</span><svg class="chev" style="${cmpOpen?'transform:rotate(180deg)':''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></button>`;
+    if(cmpOpen)h+=`<div class="cmpr">${x.diff.slice(0,8).map(z=>`<div><span>${meta(z.c).e} ${esc(z.c)}</span><span>${fmt(Math.round(z.b),j)} → ${fmt(Math.round(z.a),j)}</span><b class="${z.d>0?'neg':'pos'}">${z.d>0?'+':'−'}${fmt(Math.round(z.d),j)}</b></div>`).join('')}</div>`;
+  }
+  if(B.length){
+    const L=B.map(([c,l])=>[c,by[c]||0,l]).sort((p,q)=>q[1]/q[2]-p[1]/p[2]),show=budAll?L:L.slice(0,3);
+    h+=`<div class="bs"><div class="bh"><span>🎯 งบเดือนนี้</span><span>${L.length>3?`<button id="budMore">${budAll?'ย่อ':'ดูทั้งหมด '+L.length}</button>`:''}<button id="budEd">แก้งบ</button></span></div>${show.map(b=>budRow(...b)).join('')}</div>`;
+  }else if(!acct)h+='<button class="cmpb" id="budEd"><span>🎯</span><span class="t"><b style="font-weight:500">ตั้งงบรายหมวด</b><small>เห็นทันทีว่าหมวดไหนใกล้เกิน</small></span></button>';
+  el.innerHTML=h;el.hidden=!h;
+}
+function drawBd(){
+  const B=SET.bud||{},ms=[];let m=ym(today());for(let k=0;k<3;k++){m=prevM(m);ms.push(m)}
+  const has=ms.filter(x=>TX.some(t=>ym(t.d)===x)).length||1,av={};
+  for(const t of TX)if(t.v<0&&am(t.a).main&&ms.includes(ym(t.d)))av[t.c]=(av[t.c]||0)-thb(t);
+  for(const c in av)av[c]=Math.round(av[c]/has);
+  const cs=[...new Set([...Object.keys(B),...catsFor(-1)])].filter(c=>!/^Initial/.test(c)).sort((a,b)=>(!!B[b]-!!B[a])||(av[b]||0)-(av[a]||0));
+  $('#bdL').innerHTML=cs.map(c=>`<div class="bdrow">${badge(c)}<span class="t"><b>${esc(c)}</b>${av[c]?`<button data-av="${av[c]}">เฉลี่ย 3 เดือน ${fmt(av[c])}</button>`:'<small>ไม่ได้ใช้ใน 3 เดือนนี้</small>'}</span><input inputmode="numeric" data-c="${esc(c)}" value="${B[c]||''}" placeholder="ไม่ตั้ง" aria-label="งบ ${esc(c)}"></div>`).join('');bdSum();
+}
+function bdSum(){const v=Object.values(SET.bud||{});$('#bdSum').innerHTML=`<span>ตั้งงบไว้ ${v.length} หมวด</span><b>${fmt(v.reduce((a,x)=>a+x,0))}</b>`}
+function setBud(inp){const c=inp.dataset.c,n=Math.round(parseFloat(inp.value.replace(/[, ฿]/g,''))||0),B=SET.bud=SET.bud||{};if((B[c]||0)===n){inp.value=n||'';return}if(n>0)B[c]=n;else delete B[c];inp.value=n>0?n:'';queue.add('S');bdSum();save();render();flush()}
+/* ---------- type many entries at once ---------- */
+const WORDS=[
+  [/เงินเดือน|โบนัส|bonus|salary/i,1,['เงินเดือน','Salary']],[/^(ได้รับ|ได้เงิน|รับเงิน|รายรับ|เงินเข้า|ขายของ|ขายได้)/,1,['ขายของ','รายรับอื่นๆ','Etc','Deposits']],
+  [/ล้างรถ|ปะยาง|เข้าศูนย์|byd|ค่างวดรถ|ผ่อนรถ|เติมลม/i,-1,['Car','My car','เดินทาง']],
+  [/น้ำมัน(?!พืช|หอย|มะกอก)|เติมแก๊ส|ชาร์จรถ|ชาร์ทรถ|ptt|บางจาก|shell|fuel/i,-1,['Energy','น้ำมัน']],
+  [/ที่จอดรถ|ค่าจอด|จอดรถ|parking/i,-1,['Parking','Transport','เดินทาง']],
+  [/แท็กซี่|แทกซี่|taxi|grab(?!food)|bolt|วินมอไซ|ค่าวิน/i,-1,['Taxi','Transport','เดินทาง']],
+  [/bts|mrt|รถไฟ|รถเมล์|ทางด่วน|easy ?pass|m-?flow|เรือ|รถตู้|รถทัวร์|ค่ารถ|ค่าเดินทาง/i,-1,['Transport','เดินทาง']],
+  [/ค่าโทรศัพท์|ค่ามือถือ|เติมเงินมือถือ|ค่าเน็ต|ค่าเนต|เน็ตบ้าน|^ais$|^true$|^dtac$|wifi|sim/i,-1,['Communications','โทรศัพท์/เน็ต']],
+  [/ค่าไฟ|ค่าน้ำ|ค่าส่วนกลาง|ค่าเช่า|เช่าบ้าน|คอนโด|^mea$|^pea$/i,-1,['ค่าน้ำค่าไฟ','House','บ้าน']],
+  [/netflix|spotify|youtube|disney|claude|chat ?gpt|canva|icloud|subscription/i,-1,['Subscription','Bills','โทรศัพท์/เน็ต','อื่นๆ']],
+  [/อาหารแมว|อาหารหมา|อาหารสุนัข|ทรายแมว|หมาหาหมอ|แมวหาหมอ/,-1,['Pets','ครอบครัว']],
+  [/ทำบุญ|ใส่บาตร|บริจาค|งานศพ|ไหว้|ถวาย/,-1,['ทำบุญ','Gifts']],
+  [/ของขวัญ|ของฝาก|ให้แม่|ให้พ่อ|ให้ป้า|ใส่ซอง|งานแต่ง/,-1,['ของขวัญ','Gifts']],
+  [/ตัดผม|ทำผม|สระผม(?!.*ยา)|ย้อมผม/,-1,['Hair Cut','ความงาม']],
+  [/ยาสีฟัน|แปรงสีฟัน|ยาสระผม|แชมพู|สบู่|ทิชชู่|ทิชชู|โฟมล้างหน้า|ผ้าอนามัย/,-1,['Toiletry','ของเข้าบ้าน']],
+  [/สิว|ครีม(?!เทียม)|เซรั่ม|กันแดด|เครื่องสำอาง|ลิป|ทำเล็บ/,-1,['Self Care','ความงาม']],
+  [/^ยา|ซื้อยา|ค่ายา|หาหมอ|หมอฟัน|ทำฟัน|อุดฟัน|ขูดหินปูน|โรงพยาบาล|คลินิก|วิตามิน|นวด|กายภาพ/,-1,['Health','Medical','สุขภาพ']],
+  [/ประกัน/,-1,['Insurance','ประกัน']],
+  [/น้ำยาซักผ้า|น้ำยาล้างจาน|ปรับผ้านุ่ม|ถุงขยะ|หลอดไฟ|ผ้าปู|หมอน/,-1,['ของใช้ในบ้าน','ของเข้าบ้าน']],
+  [/ค่าสนาม|เตะบอล|ตีแบต|ฟิตเนส|ยิม|ว่ายน้ำ|ลูกบอล|รองเท้าบอล|ชุดบอล|เสื้อบอล/,-1,['Sports','สุขภาพ']],
+  [/เสื้อ|กางเกง|รองเท้า|ถุงเท้า|กระโปรง|หมวก|uniqlo|h&m|zara/i,-1,['Clothes','เสื้อผ้า']],
+  [/ดูหนัง|ค่าหนัง|ตั๋วหนัง|คอนเสิร์ต|คาราโอเกะ|เบียร์|เหล้า|ปาร์ตี้/,-1,['Entertainment','อื่นๆ']],
+  [/โรงแรม|ที่พัก|ตั๋วเครื่องบิน|ค่าเครื่องบิน|เที่ยว|ทัวร์/,-1,['Travel','ท่องเที่ยว']],
+  [/เค้ก|ไอติม|ไอศกรีม|ของหวาน|บิงซู|โดนัท|cake/i,-1,['Dessert','Food&Snack','กาแฟ/ขนม']],
+  [/กาแฟ|ชานม|ชาเย็น|ชาเขียว|ชาไทย|โกโก้|ลาเต้|อเมริกาโน่|มัทฉะ|คาเฟ่|ชาไข่มุก|น้ำปั่น|น้ำผลไม้|สมูทตี้|starbucks|amazon|coffee|boost/i,-1,['Drinking','กาแฟ/ขนม']],
+  [/7-?11|เซเว่น|ขนม|ผลไม้|โลตัส|lotus|บิ๊กซี|big ?c|แม็คโคร|makro|tops|ตลาด|ของสด|ไข่ไก่|ซื้อของเข้าบ้าน|ซุปเปอร์/i,-1,['Food&Snack','ของเข้าบ้าน']],
+  [/^น้ำ$|น้ำเปล่า|น้ำอัดลม|โค้ก|^ชา$/,-1,['Drinking','กาแฟ/ขนม','Food&Snack']],
+  [/ข้าว|ก๋วยเตี๋ยว|กวยเตี๋ยว|บะหมี่|ราเมง|ราเมน|ผัด|ส้มตำ|ไก่|หมู|เนื้อ|กุ้ง|ปลา|ต้มยำ|แกง|พิซซ่า|เบอร์เกอร์|ซูชิ|ชาบู|สุกี้|ปิ้งย่าง|บุฟเฟ่ต์|สเต็ก|อาหาร|มื้อ|สลัด|ลูกชิ้น|โจ๊ก|ขนมจีน|lineman|grabfood|kfc|mcdonald|sushi|^mk$|กินข้าว|^กิน/i,-1,['Eating out','อาหาร']]
+];
+const PUA=0xE000,hideD=x=>x.replace(/\d/g,d=>String.fromCharCode(PUA+ +d)),showD=x=>x.replace(/[\uE000-\uE009]/g,c=>c.charCodeAt(0)-PUA);
+const UNIT='แก้ว|ขวด|กระป๋อง|ชิ้น|คน|อัน|กล่อง|ถุง|จาน|ชาม|ลิตร|วัน|คืน|ครั้ง|เดือน|กิโล|โล|กก\\.?|ตัว|ใบ|คู่|ซอง|แพ็ค|แพค|เม็ด|ไม้|ที่|ฟอง|ลูก|เล่ม|รอบ|ชั่วโมง|ชม\\.?|นาที';
+function parseMany(text){
+  let s=String(text||'').replace(/[๐-๙]/g,d=>'๐๑๒๓๔๕๖๗๘๙'.indexOf(d)).replace(/(\d),(?=\d{3}(?!\d))/g,'$1');
+  let day=0;s=s.replace(/เมื่อวานซืน|เมื่อวานนี้|เมื่อวาน|วันนี้/g,w=>{day=w==='เมื่อวานซืน'?-2:w==='วันนี้'?0:-1;return ' '});
+  s=s.replace(/7\s?-\s?11|7\s?-?\s?eleven/gi,m=>hideD(m)).replace(/(^|[^A-Za-z0-9.])([A-Za-z]\d+)(?=\s*[^\d\n]*\d)/g,(m,a,b)=>a+hideD(b));
+  const out=[],left=[];
+  for(let g of s.split(/\n|[,;](?!\d{3})/)){
+    if(!g.trim())continue;
+    const h=g.replace(new RegExp('(\\d+)(\\s*(?:'+UNIT+'))(?=[\\s\\d]|$)','g'),(m,a,b)=>hideD(a)+b);if(/\d/.test(h))g=h;
+    g=g.replace(/(\d)\s*(?:บาท|฿|บ\.|thb)/gi,'$1 ').replace(/฿\s*(?=\d)/g,'').replace(/(\d+(?:\.\d+)?)\s*(พัน|หมื่น|แสน|k(?![a-z]))/gi,(m,n,u)=>String(Math.round(n*({'พัน':1e3,'หมื่น':1e4,'แสน':1e5}[u]||1e3)*100)/100)+' ');
+    const re=/\d+(?:\.\d+)?(?:\s*\+\s*\d+(?:\.\d+)?)*/g,N=[...g.matchAll(re)].map(m=>({v:m[0].split('+').reduce((a,x)=>a+parseFloat(x),0),a:m.index,b:m.index+m[0].length}));
+    const cl=x=>showD(x).replace(/^[\s+\-–=:.,/]+|[\s+\-–=:.,/]+$/g,'').replace(/^(และ|แล้วก็|กับ(?=\s))\s*/,'').replace(/\s*(ราคา|เงินสด)$/,'').replace(/\s+/g,' ').trim();
+    if(!N.length){if(cl(g))left.push(cl(g));continue}
+    const head=cl(g.slice(0,N[0].a)),tail=cl(g.slice(N.at(-1).b)),first=!head&&!!tail,plus=/^\s*\+/.test(g);
+    N.forEach((n,k)=>{const nm=first?cl(g.slice(n.b,N[k+1]?N[k+1].a:g.length)):cl(g.slice(k?N[k-1].b:0,n.a));if(n.v>0)out.push({n:nm,v:Math.round(n.v*100)/100,plus})});
+    if(!first&&tail)left.push(tail);
+  }
+  return{items:out,left,day};
+}
+let HIST={},HIST2={};
+function buildHist(){const h={};for(const t of TX){if(t.v>=0||!t.n)continue;const k=t.n.trim().toLowerCase(),o=h[k]=h[k]||{};o[t.c]=(o[t.c]||0)+1+(t.i||0)/1e15}HIST={};HIST2={};for(const k in h){const[c,n]=Object.entries(h[k]).sort((a,b)=>b[1]-a[1])[0];HIST[k]=c;if(n>=2)HIST2[k]=c}}
+function guess(name,plus){
+  const ex=catsFor(-1),inc=catsFor(1),k=name.trim().toLowerCase(),pick=(l,s)=>{const c=l.find(c=>(s>0?inc:ex).includes(c));return c?{c,s}:null};
+  if(plus){return pick(inc.filter(c=>c.toLowerCase()===k),1)||pick(['รายรับอื่นๆ','Etc','Deposits'],1)}
+  if(!k)return null;
+  const e=ex.find(c=>c.toLowerCase()===k);if(e)return{c:e,s:-1};const i=inc.find(c=>c.toLowerCase()===k);if(i)return{c:i,s:1};
+  if(HIST2[k]&&ex.includes(HIST2[k]))return{c:HIST2[k],s:-1};
+  for(const[re,s,l]of WORDS)if(re.test(name)){const r=pick(l,s);if(r)return r}
+  if(HIST[k]&&ex.includes(HIST[k]))return{c:HIST[k],s:-1};
+  const near=Object.keys(HIST).filter(x=>x.length>=4&&k.includes(x)&&ex.includes(HIST[x])).sort((a,b)=>b.length-a.length)[0];if(near)return{c:HIST[near],s:-1};
+  const cn=ex.filter(c=>c.length>=3&&k.includes(c.toLowerCase())).sort((a,b)=>b.length-a.length)[0];return cn?{c:cn,s:-1}:null;
+}
+let muI=[],muO={},muDt=false;
+function openMu(){
+  buildHist();muO={};muDt=false;$('#muT').value='';$('#muD').value=today();
+  $('#muA').innerHTML=accList().map(a=>`<option>${esc(a)}</option>`).join('');$('#muA').value=acct||'Cash';
+  show('#mu');drawMu();$('#muT').focus({preventScroll:true});
+}
+function drawMu(){
+  const p=parseMany($('#muT').value);
+  if(!muDt){const d=new Date();d.setDate(d.getDate()+p.day);$('#muD').value=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+  muI=p.items.map(x=>{const g=muO[x.n]||guess(x.n,x.plus);return{...x,c:g?g.c:'',s:g?g.s:-1}});
+  const cu=curOf($('#muA').value),op=(sg,x)=>catsFor(sg).map(c=>`<option value="${sg}|${esc(c)}" ${x.c===c&&x.s===sg?'selected':''}>${meta(c).e} ${esc(c)}</option>`).join('');
+  $('#muL').innerHTML=muI.map((x,k)=>`<div class="murow ${x.c?'':'need'}">${x.c?badge(x.c):'<span class="ic" style="--k:#888">❔</span>'}<span class="t"><b>${esc(x.n)||'(ไม่มีชื่อ)'}</b><select data-i="${k}" aria-label="หมวดของ ${esc(x.n)}"><option value="" ${x.c?'':'selected'} disabled>เลือกหมวด</option><optgroup label="รายจ่าย">${op(-1,x)}</optgroup><optgroup label="รายรับ">${op(1,x)}</optgroup></select></span><span class="amt ${x.s<0?'neg':'pos'}">${x.s<0?'−':'+'}${fmt(x.v,cu)}</span></div>`).join('');
+  const need=muI.filter(x=>!x.c).length,h=$('#muH');
+  h.textContent=p.left.length?'ยังไม่มียอดเงิน: '+p.left.join(', '):need?`เลือกหมวดให้ครบก่อน เหลือ ${need} รายการ`:muI.length?'ตรวจหมวดและยอดก่อนบันทึก ถ้าหมวดไม่ตรงแตะเปลี่ยนได้':'พิมพ์ชื่อตามด้วยยอด หรือกดไมค์บนคีย์บอร์ดแล้วพูดได้เลย';
+  h.style.color=p.left.length||need?'var(--out)':'';
+  const o=muI.filter(x=>x.s<0).reduce((a,x)=>a+x.v,0),i=muI.filter(x=>x.s>0).reduce((a,x)=>a+x.v,0);
+  $('#muS').disabled=!muI.length||!!need;$('#muS').textContent=muI.length?`บันทึก ${muI.length} รายการ`+(o?' · −'+fmt(o,cu):'')+(i?' · +'+fmt(i,cu):''):'บันทึก';
+}
+function saveMu(){
+  if(!muI.length||muI.some(x=>!x.c))return;
+  const d=$('#muD').value||today(),a=$('#muA').value,n=muI.length;
+  muI.forEach((x,k)=>TX.push({id:rid(),d,a,c:x.c,v:x.s*x.v,n:x.n===x.c?'':x.n,i:Date.now()+k}));queue.add(ym(d));
+  if(mode==='m')cur=new Date(d+'T00:00');$('#muT').blur();muI=[];hide();save();render();flush();status('บันทึก '+n+' รายการแล้ว');
+}
 /* ---------- google sheet sync ---------- */
 let shT=null,shBusy=false,shFull=false;
 let sheetQ=(()=>{try{return new Set(JSON.parse(localStorage.getItem('wallet.sheetq')||'[]'))}catch(e){return new Set()}})();
@@ -653,7 +828,7 @@ async function flush(bulk){
   let n=0;
   let m=null,failed=false;
   try{while(queue.size){m=[...queue][0];queue.delete(m);
-      if(m==='S')await put('settings',{rate:SET.rate,jpy:SET.jpy,cats:SET.cats,acc:SET.acc,rec:SET.rec||[],sheet:SET.sheet||null});else{const d=pack(m);await put('m'+m,d.n?d:null);shMark(m)}
+      if(m==='S')await put('settings',{rate:SET.rate,jpy:SET.jpy,cats:SET.cats,acc:SET.acc,rec:SET.rec||[],bud:SET.bud||{},sheet:SET.sheet||null});else{const d=pack(m);await put('m'+m,d.n?d:null);shMark(m)}
       n++;if(bulk){p.firstChild.style.width=(n/total*100)+'%';status(`กำลังอัปโหลดข้อมูล ${n}/${total}`);await wait(100)}}
     status(bulk?'อัปโหลดครบ '+TX.length.toLocaleString()+' รายการ · ซิงก์ทุกเครื่องแล้ว':'บันทึกแล้ว · ซิงก์แล้ว')}
   catch(e){failed=true;if(m)queue.add(m);status(e&&e.code==='quota_exceeded'?'ที่เก็บข้อมูลเต็ม':'ยังบันทึกขึ้นระบบไม่ครบ จะลองใหม่อัตโนมัติ',1);setTimeout(()=>flush(),15000)}
@@ -661,7 +836,7 @@ async function flush(bulk){
 }
 function fromDocs(docs){
   const tx=[];
-  for(const d of docs){const o=d.data()||{};if(d.id==='settings'){const cl=x=>JSON.parse(JSON.stringify(x));if(o.rate)SET.rate=o.rate;if(o.jpy)SET.jpy=cl(o.jpy);SET.cats=cl(o.cats||{});SET.acc=cl(o.acc||{});SET.rec=cl(o.rec||[]);SET.sheet=o.sheet?cl(o.sheet):null;continue}
+  for(const d of docs){const o=d.data()||{};if(d.id==='settings'){const cl=x=>JSON.parse(JSON.stringify(x));if(o.rate)SET.rate=o.rate;if(o.jpy)SET.jpy=cl(o.jpy);SET.cats=cl(o.cats||{});SET.acc=cl(o.acc||{});SET.rec=cl(o.rec||[]);SET.bud=cl(o.bud||{});SET.sheet=o.sheet?cl(o.sheet):null;continue}
     for(const r of (typeof o.rows==='string'?JSON.parse(o.rows):o.rows||[]))tx.push({id:r[0],d:r[1],a:r[2],c:r[3],v:r[4],n:r[5],i:r[6]})}
   return tx;
 }
@@ -700,6 +875,12 @@ function fromMonefy(text){
 function toCSV(){return 'date,account,category,amount,currency,description\n'+[...TX].sort((a,b)=>a.d.localeCompare(b.d)).map(t=>{const[y,m,d]=t.d.split('-');return[`${d}/${m}/${y}`,t.a,t.c,t.v,curOf(t.a),t.n].map(x=>/[",\n]/.test(String(x))?'"'+String(x).replace(/"/g,'""')+'"':x).join(',')}).join('\n')}
 
 /* ---------- events ---------- */
+$('#openMu').onclick=openMu;$('#muT').oninput=drawMu;$('#muA').onchange=drawMu;$('#muD').onchange=()=>{muDt=true};$('#muS').onclick=saveMu;
+$('#muL').onchange=e=>{const x=muI[+e.target.dataset.i];if(!x)return;const v=e.target.value,k=v.indexOf('|');muO[x.n]={s:+v.slice(0,k),c:v.slice(k+1)};drawMu()};
+$('#mon').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='cmpB'){cmpOpen=!cmpOpen;render()}else if(b.id==='budMore'){budAll=!budAll;render()}else if(b.id==='budEd'){$('#openSet').onclick();goSt('bud')}
+  else if(b.dataset.b){tab='cat';openCat='-'+b.dataset.b;$$('.tabs button').forEach(x=>x.classList.toggle('on',x.dataset.t==='cat'));render();const r=$$('#main [data-cat]').find(x=>x.dataset.cat===openCat);if(r)r.scrollIntoView({block:'center',behavior:'smooth'})}};
+$('#bdL').onchange=e=>{if(e.target.dataset.c)setBud(e.target)};
+$('#bdL').onclick=e=>{const b=e.target.closest('[data-av]');if(!b)return;const i=b.closest('.bdrow').querySelector('input');i.value=b.dataset.av;setBud(i)};
 $('#addO').onclick=()=>openEd(-1);$('#addI').onclick=()=>openEd(1);
 $('#scrim').onclick=()=>{if($('#ce').classList.contains('on')){saveCe();return}if($('#we').classList.contains('on')){saveWe();return}if($('#rc').classList.contains('on')){closeRc();return}hide()};$$('[data-close]').forEach(b=>b.onclick=hide);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#ce').classList.contains('on'))closeCe();else if($('#we').classList.contains('on'))closeWe();else if($('#rc').classList.contains('on'))closeRc();else hide()}});
@@ -741,12 +922,12 @@ const step=k=>{cur=mode==='m'?new Date(cur.getFullYear(),cur.getMonth()+k,1):new
 $('#prev').onclick=()=>step(-1);$('#next').onclick=()=>step(1);
 $$('.tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;$$('.tabs button').forEach(x=>x.classList.toggle('on',x===b));render()});
 let qt;$('#q').oninput=e=>{clearTimeout(qt);qt=setTimeout(()=>{q=e.target.value;shown=150;render()},150)};
-const PGS={home:'ตั้งค่า',cat:'หมวดหมู่',rec:'รายการประจำทุกเดือน',wal:'กระเป๋าเงิน',sheet:'Google Sheet',data:'นำเข้า / สำรองข้อมูล'};
+const PGS={home:'ตั้งค่า',cat:'หมวดหมู่',rec:'รายการประจำทุกเดือน',bud:'งบรายหมวดต่อเดือน',wal:'กระเป๋าเงิน',sheet:'Google Sheet',data:'นำเข้า / สำรองข้อมูล'};
 function drawSt(){
   const cn=new Set([...catsFor(-1),...catsFor(1)]).size,R=SET.rec||[],rs=R.filter(r=>r.t<0).reduce((a,r)=>a+thb({v:r.amt,a:r.a||'Cash'}),0);
-  $('#stM').innerHTML=[['cat','🎨','หมวดหมู่',cn+' หมวด','#d6409f'],['rec','🔁','รายการประจำ',R.length?R.length+' รายการ · '+fmt(rs):'ยังไม่ได้ตั้ง','#2f8fd8'],['wal','👛','กระเป๋าเงิน',accList().length+' กระเป๋า','#12a37f'],['sheet','📊','Google Sheet',SET.sheet&&SET.sheet.url?(sheetQ.size?'รอส่ง '+sheetQ.size+' เดือน':'เชื่อมแล้ว'):'ยังไม่ได้เชื่อม','#7a5af8'],['data','📦','ข้อมูล',TX.length.toLocaleString()+' รายการ','#f08c2e']].map(x=>`<button class="mi" data-go="${x[0]}" style="--k:${x[4]}"><span class="em">${x[1]}</span><b>${x[2]}</b><small>${x[3]}</small></button>`).join('');
+  $('#stM').innerHTML=[['cat','🎨','หมวดหมู่',cn+' หมวด','#d6409f'],['rec','🔁','รายการประจำ',R.length?R.length+' รายการ · '+fmt(rs):'ยังไม่ได้ตั้ง','#2f8fd8'],['bud','🎯','งบรายหมวด',Object.keys(SET.bud||{}).length?Object.keys(SET.bud).length+' หมวด · '+fmt(Object.values(SET.bud).reduce((a,x)=>a+x,0)):'ยังไม่ได้ตั้ง','#e5484d'],['wal','👛','กระเป๋าเงิน',accList().length+' กระเป๋า','#12a37f'],['sheet','📊','Google Sheet',SET.sheet&&SET.sheet.url?(sheetQ.size?'รอส่ง '+sheetQ.size+' เดือน':'เชื่อมแล้ว'):'ยังไม่ได้เชื่อม','#7a5af8'],['data','📦','ข้อมูล',TX.length.toLocaleString()+' รายการ','#f08c2e']].map(x=>`<button class="mi" data-go="${x[0]}" style="--k:${x[4]}"><span class="em">${x[1]}</span><b>${x[2]}</b><small>${x[3]}</small></button>`).join('');
 }
-function goSt(p){$$('#st .pg').forEach(e=>e.hidden=e.dataset.p!==p);$('#stT').textContent=PGS[p];$('#stBack').hidden=p==='home';$('#st').scrollTop=0;if(p==='home')drawSt()}
+function goSt(p){$$('#st .pg').forEach(e=>e.hidden=e.dataset.p!==p);$('#stT').textContent=PGS[p];$('#stBack').hidden=p==='home';$('#st').scrollTop=0;if(p==='home')drawSt();if(p==='bud')drawBd()}
 $('#stM').onclick=e=>{const b=e.target.closest('[data-go]');if(b)goSt(b.dataset.go)};
 $('#stBack').onclick=()=>goSt('home');
 $('#openSet').onclick=()=>{goSt('home');drawCm();drawWl();drawRc();$('#shU').value=SET.sheet?.url||'';$('#shK').value=SET.sheet?.token||'';try{const t=localStorage.getItem('wallet.shst');if(t&&!$('#shSt').textContent)$('#shSt').textContent=t}catch(e){}show('#st')};
