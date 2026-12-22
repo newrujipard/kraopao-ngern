@@ -165,6 +165,14 @@ header{background:radial-gradient(120% 90% at 100% 0%,#1d5a4b 0%,transparent 60%
 .ch.on{background:var(--ink);color:var(--card)}
 .ch.on svg.i{color:var(--card)}
 .ig.emo button{font-size:24px}
+.leg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px;margin-top:12px}
+.leg button{display:flex;align-items:center;gap:7px;min-height:32px;font-size:14px;color:var(--bandInk);text-align:left;transition:opacity .15s}
+.leg i{width:11px;height:11px;border-radius:4px;flex:none}
+.leg span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.leg b{font-weight:600;color:#cfe2dc}
+.dim{opacity:.28}
+#donut [data-s]{cursor:pointer;transition:opacity .15s}#donut text{pointer-events:none}
+.ctr small{max-width:104px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;justify-self:center}
 .multi{display:flex;align-items:center;gap:10px;width:calc(100% - 32px);margin:12px 16px 0;padding:0 16px;min-height:48px;border-radius:16px;background:var(--card);border:1px solid var(--line);color:var(--mute);font-size:15px;text-align:left}
 .multi span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mon{margin:14px 16px 0;background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
@@ -280,9 +288,10 @@ header{background:radial-gradient(120% 90% at 100% 0%,#1d5a4b 0%,transparent 60%
     <button class="icon" id="next" aria-label="ถัดไป">›</button>
   </div>
   <div class="hero">
-    <div class="fig"><svg id="donut" viewBox="0 0 200 200"></svg><div class="ctr"><small>คงเหลือ</small><b id="bal">0</b></div></div>
+    <div class="fig"><svg id="donut" viewBox="0 0 200 200"></svg><div class="ctr"><small id="balL">คงเหลือ</small><b id="bal">0</b><small id="balP"></small></div></div>
     <div class="tot"><div class="i"><small>รายรับ</small><b id="tin">0</b></div><div class="o"><small>รายจ่าย</small><b id="tout">0</b></div></div>
   </div>
+  <div class="leg" id="leg"></div>
 </div></header>
 <div class="note" id="status">กำลังโหลด…</div>
 <div class="wrap">
@@ -491,8 +500,7 @@ function render(){
   let inc=0,out=0;const by={};
   for(const t of v){if(t.x>0)inc+=t.x;else{out-=t.x;by[t.c]=(by[t.c]||0)-t.x}}
   $('#tin').textContent=fmt(inc,j);$('#tout').textContent=fmt(out,j);
-  $('#bal').textContent=(inc-out<-.005?'−':'')+fmt(inc-out,j);
-  donut(Object.entries(by).sort((a,b)=>b[1]-a[1]),out);drawMon(by);
+  {const cs=Object.entries(by).sort((a,b)=>b[1]-a[1]);chartCols(cs);donut(cs,out,j,(inc-out<-.005?'−':'')+fmt(inc-out,j))}drawMon(by);
   const m=$('#main');
   if(!TX.length){m.innerHTML=ready?'<div class="empty"><div style="font-size:44px">👛</div><b style="color:var(--ink);font-size:17px">เริ่มจดรายการแรกได้เลย</b><br>แตะหมวดด้านบน หรือปุ่ม − รายจ่าย / + รายรับ ด้านล่าง<br><br><label class="file">เคยใช้ Monefy? นำเข้าไฟล์ CSV<input type="file" id="csv2" accept=".csv,text/csv"></label></div>':'<div class="empty">กำลังโหลดข้อมูล…</div>';return}
   const ql=q.trim().toLowerCase();
@@ -502,7 +510,7 @@ function render(){
     const g={};for(const t of vv){const k=(t.x>0?'+':'-')+t.c;(g[k]=g[k]||{c:t.c,s:Math.sign(t.x),sum:0,items:[]}).sum+=Math.abs(t.x);g[k].items.push(t)}
     const sec=(sg,h,tot)=>{const arr=Object.values(g).filter(x=>x.s===sg).sort((a,b)=>b.sum-a.sum);if(!arr.length)return'';
       return `<div class="sec"><span>${h}</span><span>${fmt(tot,j)}</span></div><div class="list">`+arr.map(x=>{const k=(sg>0?'+':'-')+x.c,op=openCat===k,mt=meta(x.c);
-        return `<button class="row ${op?'open':''}" data-cat="${esc(k)}"><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>${badge(x.c)}<span class="t"><b>${esc(x.c)}<span class="badge">${x.items.length}</span></b><span class="pct"><i style="width:${(x.sum/tot*100).toFixed(1)}%;background:${mt.k}"></i></span></span><span class="amt ${sg<0?'neg':'pos'}">${fmt(x.sum,j)}<br><small style="color:var(--mute);font-weight:400;font-size:12px">${Math.round(x.sum/tot*100)}%</small></span></button>`+
+        return `<button class="row ${op?'open':''}" data-cat="${esc(k)}"><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>${badge(x.c)}<span class="t"><b>${esc(x.c)}<span class="badge">${x.items.length}</span></b><span class="pct"><i style="width:${(x.sum/tot*100).toFixed(1)}%;background:${sg<0&&CC[x.c]||mt.k}"></i></span></span><span class="amt ${sg<0?'neg':'pos'}">${fmt(x.sum,j)}<br><small style="color:var(--mute);font-weight:400;font-size:12px">${Math.round(x.sum/tot*100)}%</small></span></button>`+
           (op?`<div class="sub">${x.items.sort((a,b)=>b.d.localeCompare(a.d)).slice(0,300).map(t=>txRow(t,false)).join('')}</div>`:'')}).join('')+'</div>'};
     m.innerHTML=sec(1,'รายรับ',inc)+sec(-1,'รายจ่าย',out);return;
   }
@@ -512,13 +520,26 @@ function render(){
   m.innerHTML=days.map(g=>`<div class="sec"><span>${dLab(g.d)}${g.d>today()?' · ล่วงหน้า':''}</span><span>${g.sum<0?'−':'+'}${fmt(g.sum,j)}</span></div><div class="list">${g.items.map(t=>txRow(t,true)).join('')}</div>`).join('')+
     (rows.length>shown?`<button class="more" id="more">แสดงเพิ่ม (${rows.length-shown} รายการ)</button>`:'');
 }
-function donut(cats,tot){
-  const s=$('#donut'),R=80,C=2*Math.PI*R;
-  if(!tot){s.innerHTML=`<circle cx="100" cy="100" r="${R}" fill="none" stroke="#ffffff22" stroke-width="22"/>`;return}
-  const top=cats.slice(0,10),rest=cats.slice(10).reduce((a,c)=>a+c[1],0);if(rest)top.push(['อื่นๆ',rest]);
-  let off=0;
-  s.innerHTML=`<g transform="rotate(-90 100 100)">`+top.map(([c,v])=>{const len=v/tot*C,g=Math.min(1.5,len*.3);const el=`<circle cx="100" cy="100" r="${R}" fill="none" stroke="${c==='อื่นๆ'?'#6b7d78':meta(c).k}" stroke-width="22" stroke-dasharray="${Math.max(len-g,0)} ${C}" stroke-dashoffset="${-off}"><title>${esc(c)} ${fmt(v)}</title></circle>`;off+=len;return el}).join('')+'</g>';
+let CC={},pick=null,DN=null,pickK='';
+/* one distinct colour per category in the chart: keep its own colour unless a bigger slice already has it */
+function chartCols(cats){CC={};const used=new Set();for(const[c]of cats.slice(0,7)){let k=meta(c).k;if(used.has(k))k=PAL.find(x=>!used.has(x))||k;used.add(k);CC[c]=k}}
+function donut(cats,tot,j,bal){
+  const top=cats.slice(0,7),rest=cats.slice(7).reduce((a,c)=>a+c[1],0);if(rest)top.push(['__rest',rest]);
+  const pk=mode+acct+curM();if(pk!==pickK||(pick&&!top.some(x=>x[0]===pick)))pick=null;pickK=pk;
+  DN={cats,tot,j,bal};
+  const s=$('#donut'),R=82,W=28,C=2*Math.PI*R,col=c=>c==='__rest'?'#34564d':CC[c],nm=c=>c==='__rest'?'อื่นๆ '+(cats.length-7)+' หมวด':c,em=c=>c==='__rest'?'':meta(c).e,pc=v=>{const p=v/tot*100;return p<1?'<1%':Math.round(p)+'%'};
+  const P=pick&&top.find(x=>x[0]===pick);
+  $('#balL').textContent=P?(em(pick)+' '+nm(pick)).trim():'คงเหลือ';$('#bal').textContent=P?fmt(P[1],j):bal;$('#balP').textContent=P?pc(P[1])+' ของรายจ่าย':'';
+  if(!tot){s.innerHTML=`<circle cx="100" cy="100" r="${R}" fill="none" stroke="#ffffff22" stroke-width="${W}"/>`;$('#leg').innerHTML='';return}
+  let off=0,arcs='',tx='';
+  for(const[c,v]of top){const f=v/tot,len=f*C,g=top.length>1?Math.min(2,len*.3):0,d=pick&&pick!==c?' class="dim"':'';
+    arcs+=`<circle data-s="${esc(c)}"${d} cx="100" cy="100" r="${R}" fill="none" stroke="${col(c)}" stroke-width="${W}" stroke-dasharray="${Math.max(len-g,0)} ${C}" stroke-dashoffset="${-off}"/>`;
+    if(f>=.05&&em(c)){const a=(off+len/2)/R-Math.PI/2;tx+=`<text${d} x="${(100+R*Math.cos(a)).toFixed(1)}" y="${(100+R*Math.sin(a)).toFixed(1)}" font-size="18" text-anchor="middle" dominant-baseline="central">${em(c)}</text>`}
+    off+=len}
+  s.innerHTML=`<g transform="rotate(-90 100 100)">${arcs}</g>${tx}`;
+  $('#leg').innerHTML=top.map(([c,v])=>`<button data-s="${esc(c)}" class="${pick&&pick!==c?'dim':''}" aria-pressed="${pick===c}"><i style="background:${col(c)}"></i><span>${em(c)} ${esc(nm(c))}</span><b>${pc(v)}</b></button>`).join('');
 }
+function pickCat(e){const b=e.target.closest('[data-s]');if(b)pick=pick===b.dataset.s?null:b.dataset.s;else if(pick)pick=null;else return;donut(DN.cats,DN.tot,DN.j,DN.bal)}
 
 /* ---------- entry editor ---------- */
 function catsFor(sg){
@@ -875,7 +896,7 @@ function fromMonefy(text){
 function toCSV(){return 'date,account,category,amount,currency,description\n'+[...TX].sort((a,b)=>a.d.localeCompare(b.d)).map(t=>{const[y,m,d]=t.d.split('-');return[`${d}/${m}/${y}`,t.a,t.c,t.v,curOf(t.a),t.n].map(x=>/[",\n]/.test(String(x))?'"'+String(x).replace(/"/g,'""')+'"':x).join(',')}).join('\n')}
 
 /* ---------- events ---------- */
-$('#openMu').onclick=openMu;$('#muT').oninput=drawMu;$('#muA').onchange=drawMu;$('#muD').onchange=()=>{muDt=true};$('#muS').onclick=saveMu;
+$('#donut').onclick=$('#leg').onclick=pickCat;$('#openMu').onclick=openMu;$('#muT').oninput=drawMu;$('#muA').onchange=drawMu;$('#muD').onchange=()=>{muDt=true};$('#muS').onclick=saveMu;
 $('#muL').onchange=e=>{const x=muI[+e.target.dataset.i];if(!x)return;const v=e.target.value,k=v.indexOf('|');muO[x.n]={s:+v.slice(0,k),c:v.slice(k+1)};drawMu()};
 $('#mon').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='cmpB'){cmpOpen=!cmpOpen;render()}else if(b.id==='budMore'){budAll=!budAll;render()}else if(b.id==='budEd'){$('#openSet').onclick();goSt('bud')}
   else if(b.dataset.b){tab='cat';openCat='-'+b.dataset.b;$$('.tabs button').forEach(x=>x.classList.toggle('on',x.dataset.t==='cat'));render();const r=$$('#main [data-cat]').find(x=>x.dataset.cat===openCat);if(r)r.scrollIntoView({block:'center',behavior:'smooth'})}};
